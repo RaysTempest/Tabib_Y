@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Tabib Cilik: Dunia TOGA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            /* Latar belakang kayu untuk seluruh halaman */
+            background-color: #D7CCC8; 
+            background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        .font-brand {
+            font-family: 'Kalam', cursive;
+        }
+        
+        /* --- Splash Screen Styles --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            color: white;
+            text-align: center;
+        }
+        #splash-logo {
+            transform: scale(0);
+            animation: popIn 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) 0.5s forwards;
+        }
+        #logo-leaf-path {
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: draw 2s ease-out 1.5s forwards;
+        }
+        #logo-sparkle {
+            opacity: 0;
+            animation: sparkle 1.5s infinite 3.5s;
+        }
+        #splash-title { line-height: 1.2; }
+        #splash-title span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px) scale(0.5);
+            animation: letter-fly-in 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        #splash-subtitle {
+            font-size: 1.5rem;
+            margin-top: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn-up 1s ease-out 4s forwards;
+            letter-spacing: 1px;
+            color: #fde047;
+        }
+        #start-button {
+            margin-top: 40px; padding: 1rem 3rem; font-size: 1.5rem; font-weight: 700; color: #4A3A2A;
+            background: linear-gradient(45deg, #fde047, #facc15, #eab308);
+            border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3), inset 0 -4px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s ease; transform: scale(0);
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55) 4.5s forwards;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #start-button:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.4), inset 0 -4px 5px rgba(0,0,0,0.2);
+        }
+
+        @keyframes popIn { to { transform: scale(1); } }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } }
+        @keyframes letter-fly-in { to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes fadeIn-up { to { opacity: 1; transform: translateY(0); } }
+
+    /* Gembong (emblem) animation used when opening a case story */
+    .gembong-wrap { display:flex; justify-content:center; margin: 8px 0 14px; }
+    .gembong { width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; background: radial-gradient(circle at 30% 20%, #fff7ed, #fef3c7 40%, #fde68a 100%); box-shadow: 0 10px 30px rgba(16,24,40,0.12), 0 0 0 6px rgba(250,204,21,0.06) inset; transform-origin:center; animation: gembong-pop 700ms cubic-bezier(0.2,1,0.22,1) forwards, gembong-spin 8s linear infinite;
+    }
+    .gembong svg { width:56px; height:56px; transform-origin:center; animation: gembong-sparkle 1.6s ease-in-out infinite; }
+    @keyframes gembong-pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.12); opacity: 1 } 100% { transform: scale(1); } }
+    @keyframes gembong-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes gembong-sparkle { 0% { transform: scale(0.95); opacity: 0.9 } 50% { transform: scale(1.05); opacity: 1 } 100% { transform: scale(0.95); opacity: 0.9 } }
+
+
+        #splash-title span:nth-child(1) { animation-delay: 2.5s; } #splash-title span:nth-child(2) { animation-delay: 2.55s; } #splash-title span:nth-child(3) { animation-delay: 2.6s; } #splash-title span:nth-child(4) { animation-delay: 2.65s; } #splash-title span:nth-child(5) { animation-delay: 2.7s; } #splash-title span:nth-child(6) { animation-delay: 2.75s; } #splash-title span:nth-child(7) { animation-delay: 2.8s; } #splash-title span:nth-child(8) { animation-delay: 2.85s; } #splash-title span:nth-child(9) { animation-delay: 2.9s; } #splash-title span:nth-child(10) { animation-delay: 2.95s; } #splash-title span:nth-child(11) { animation-delay: 3.0s; } #splash-title span:nth-child(13) { animation-delay: 3.1s; } #splash-title span:nth-child(14) { animation-delay: 3.15s; } #splash-title span:nth-child(15) { animation-delay: 3.2s; } #splash-title span:nth-child(16) { animation-delay: 3.25s; } #splash-title span:nth-child(17) { animation-delay: 3.3s; } #splash-title span:nth-child(19) { animation-delay: 3.4s; } #splash-title span:nth-child(20) { animation-delay: 3.45s; } #splash-title span:nth-child(21) { animation-delay: 3.5s; } #splash-title span:nth-child(22) { animation-delay: 3.55s; } #splash-title span:nth-child(23) { animation-delay: 3.6s; }
+        
+        /* --- Game Styles (REVISED) --- */
+        .game-container {
+            max-width: 1200px; margin: auto; border: 10px solid #4A3A2A; border-radius: 20px;
+            background-color: #FEFDF6;
+            background-image: url('https://www.transparenttextures.com/patterns/notebook.png'); /* Tekstur perkamen */
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4), inset 0 0 15px rgba(0,0,0,0.2);
+            opacity: 0; transition: opacity 1s ease-in, transform 1s ease-in; transform: scale(0.95);
+        }
+        header {
+            background-image: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://www.transparenttextures.com/patterns/dark-wood.png');
+        }
+        nav {
+            background-color: #A1887F; border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2), inset 0 2px 4px rgba(0,0,0,0.3);
+            border-top: 2px solid #BCAAA4; border-bottom: 2px solid #5D4037;
+        }
+        .nav-button {
+            color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+            border-bottom: 4px solid transparent; transition: all 0.2s ease-in-out;
+        }
+        .nav-button.active, .nav-button:hover {
+            transform: translateY(0); border-bottom-color: #fde047; color: white;
+            background-color: rgba(0,0,0,0.1); border-radius: 8px;
+        }
+        .title-banner {
+            background-image: url('https://i.ibb.co/L5hS0H3/scroll-banner.png');
+            background-position: center; background-repeat: no-repeat; background-size: contain;
+            min-height: 100px; display: flex; align-items: center; justify-content: center;
+        }
+        .card {
+            background-color: #FFFCF5; border: 1px solid #EAE0D1;
+            box-shadow: 3px 3px 5px rgba(0,0,0,0.05); border-radius: 12px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+        }
+        .xp-bar-container { background-color: #E0E0E0; border-radius: 9999px; overflow: hidden; border: 2px solid #C0C0C0; }
+        .xp-bar { height: 100%; background: linear-gradient(90deg, #86efac, #22c55e); transition: width 0.5s ease-in-out; text-align: center; color: white; font-weight: bold; }
+        .locked-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); color: white; display: flex; align-items: center; justify-content: center; flex-direction: column; border-radius: 1rem; text-align: center; font-size: 1.5rem; backdrop-filter: blur(2px); }
+        .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .modal-content { background: #FEFDF6; padding: 2rem; border-radius: 1.5rem; width: 90%; max-width: 600px; border: 6px solid #4A3A2A; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: modal-swoop 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+        @keyframes modal-swoop { from { opacity: 0; transform: translateY(-50px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; } ::-webkit-scrollbar-thumb { background: #84CC16; border-radius: 10px; } ::-webkit-scrollbar-thumb:hover { background: #65a30d; }
+
+    /* Plant library card styles */
+    .plant-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+    @media (max-width: 1200px) { .plant-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .plant-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .plant-card { background: #fff; border-radius: 14px; padding: 26px 18px 26px; text-align: center; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 10px 24px rgba(18,20,18,0.04); display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .plant-circle { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 30% 20%, #dfffdc, #5ef0b8 60%, #31e89f 100%); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .plant-circle img { width: 110%; height: 110%; object-fit:cover; border-radius:50%; transform: translateY(-6px); }
+    .plant-name { font-size: 22px; font-weight:800; color:#066b3f; margin-top:6px; }
+    .plant-latin { font-style:italic; color:#6b7d78; margin-top:-4px; }
+    .plant-desc { color:#2b2b2b; line-height:1.6; margin-top:6px; }
+    /* Plant library card styles */
+    .plant-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+    @media (max-width: 1200px) { .plant-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .plant-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .plant-card { background: #fff; border-radius: 14px; padding: 26px 18px 26px; text-align: center; border: 1px solid rgba(0,0,0,0.04); box-shadow: 0 10px 24px rgba(18,20,18,0.04); display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .plant-circle { width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 30% 20%, #dfffdc, #5ef0b8 60%, #31e89f 100%); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .plant-circle img { width: 110%; height: 110%; object-fit:cover; border-radius:50%; transform: translateY(-6px); }
+    .plant-name { font-size: 22px; font-weight:800; color:#066b3f; margin-top:6px; }
+    .plant-latin { font-style:italic; color:#6b7d78; margin-top:-4px; }
+    .plant-desc { color:#2b2b2b; line-height:1.6; margin-top:6px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div id="splash-logo">
+            <svg class="w-28 h-28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path id="logo-leaf-path" d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C21.9992 9.07323 20.8415 6.27918 18.828 4.215C18.828 4.215 12 15 12 22C12 15 5.071 4.314 5.071 4.314C7.14792 2.84656 9.52559 2.00045 12 2Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle id="logo-sparkle" cx="17" cy="8" r="1.5" fill="white"/>
+            </svg>
+        </div>
+        <h1 id="splash-title" class="font-brand text-4xl md:text-6xl text-shadow-lg mt-4">
+            <span>P</span><span>e</span><span>t</span><span>u</span><span>a</span><span>l</span><span>a</span><span>n</span><span>g</span><span>a</span><span>n</span>
+            <br>
+            <span>T</span><span>a</span><span>b</span><span>i</span><span>b</span>
+            <span> </span>
+            <span>C</span><span>i</span><span>l</span><span>i</span><span>k</span>
+        </h1>
+        <p id="splash-subtitle">Dunia TOGA</p>
+        <button id="start-button">
+            Mulai Belajar
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Game Content -->
+    <div id="game-container" class="game-container min-h-screen flex-col p-4 md:p-6 hidden">
+        <!-- Header -->
+        <header class="bg-[#6F4E37] text-white p-4 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-lg mb-4 border-4 border-[#4A3A2A]">
+            <div class="flex items-center gap-4">
+                <img id="player-avatar-header" src="https://placehold.co/80x80/a7f3d0/4d7c0f?text=TC" alt="Avatar" class="w-16 h-16 rounded-full border-4 border-lime-300">
+                <div>
+                    <h1 id="player-name-header" class="text-xl font-bold">Tabib Cilik</h1>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold">Level <span id="player-level-header">1</span></span>
+                        <div class="w-32 h-6 xp-bar-container">
+                            <div id="player-xp-bar" class="xp-bar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                     <span id="player-xp-text" class="text-sm">0 / 100 XP</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-lg">
+                <div class="flex items-center gap-2 bg-yellow-400 text-yellow-900 font-bold px-4 py-2 rounded-full shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" /></svg>
+                    <span id="player-coins-header">0</span> Koin
+                </div>
+                <div class="flex items-center gap-2 bg-purple-500 text-white font-bold px-4 py-2 rounded-full shadow-inner">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    <span id="player-gems-header">0</span> Gems
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="flex justify-center items-center gap-2 md:gap-6 p-3 mb-6 sticky top-4 z-10 overflow-x-auto">
+            <button data-screen="home" class="nav-button active font-semibold px-3 py-2">Beranda</button>
+            <button data-screen="cases" class="nav-button font-semibold px-3 py-2">Studi Kasus</button>
+            <button data-screen="library" class="nav-button font-semibold px-3 py-2">Pustaka</button>
+            <button data-screen="about" class="nav-button font-semibold px-3 py-2">Tentang TOGA</button>
+            <button data-screen="quiz" class="nav-button font-semibold px-3 py-2">Kuis</button>
+            <button data-screen="shop" class="nav-button font-semibold px-3 py-2">Toko</button>
+            <button data-screen="leaderboard" class="nav-button font-semibold px-3 py-2">Peringkat</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-grow">
+            <!-- Screens will be injected here by JS -->
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="hidden"></div>
+    <div id="notification-container" class="fixed bottom-5 right-5 z-[1001]"></div>
+
+<script type="module">
+    // --- DATABASE & STATE MANAGEMENT ---
+    const DB = {
+        player: {
+            name: "Tabib Cilik",
+            level: 1,
+            xp: 0,
+            coins: 50,
+            gems: 5,
+            avatar: 'https://placehold.co/150x150/a7f3d0/4d7c0f?text=TC',
+            achievements: [],
+            ownedAvatars: ['https://placehold.co/150x150/a7f3d0/4d7c0f?text=TC'],
+        },
+        levels: [
+            { level: 1, xpNeeded: 100 }, { level: 2, xpNeeded: 250 }, { level: 3, xpNeeded: 500 },
+            { level: 4, xpNeeded: 1000 }, { level: 5, xpNeeded: 2000 }, { level: 6, xpNeeded: 3500 },
+            { level: 7, xpNeeded: 5500 }, { level: 8, xpNeeded: 8000 },
+        ],
+        plants: [
+            { id: 1, name: "Jahe", latin: "Zingiber officinale", img: "Asset/Jahe.png", benefits: "Meredakan batuk, mual, dan menghangatkan tubuh.", tags: ["batuk", "pencernaan"] },
+            { id: 2, name: "Kunyit", latin: "Curcuma longa", img: "Asset/Kunyit.png", benefits: "Sebagai anti-inflamasi, meredakan sakit perut dan maag.", tags: ["pencernaan", "nyeri"] },
+            { id: 3, name: "Kencur", latin: "Kaempferia galanga", img: "Asset/Kencur.png", benefits: "Meredakan batuk berdahak dan menambah nafsu makan.", tags: ["batuk"] },
+            { id: 4, name: "Lidah Buaya", latin: "Aloe vera", img: "Asset/Lidah_Buaya.png", benefits: "Menyembuhkan luka bakar ringan dan menyehatkan rambut.", tags: ["luka", "kulit"] },
+            { id: 5, name: "Daun Sirih", latin: "Piper betle", img: "Asset/Daun_Sirih.png", benefits: "Antiseptik alami, mengatasi mimisan dan gusi bengkak.", tags: ["luka", "mulut"] },
+            { id: 6, name: "Temulawak", latin: "Curcuma zanthorrhiza", img: "Asset/Temulawak.png", benefits: "Menjaga kesehatan hati dan meningkatkan nafsu makan.", tags: ["pencernaan", "hati"] },
+            { id: 7, name: "Jeruk Nipis", latin: "Citrus aurantiifolia", img: "Asset/Jeruk_Nipis.png", benefits: "Kaya Vitamin C, membantu meredakan batuk dan sakit tenggorokan.", tags: ["batuk", "imun"] },
+            { id: 8, name: "Sambiloto", latin: "Andrographis paniculata", img: "Asset/Sambiloto.png", benefits: "Menurunkan demam dan panas, meredakan radang tenggorokan.", tags: ["demam", "radang"] },
+            { id: 9, name: "Daun Jambu Biji", latin: "Psidium guajava", img: "Asset/Daun_Jambu_Biji.png", benefits: "Mengatasi diare dan sakit perut karena bakteri.", tags: ["pencernaan", "diare"] },
+            { id: 10, name: "Mengkudu", latin: "Morinda citrifolia", img: "Asset/Mengkudu.png", benefits: "Membantu menurunkan tekanan darah tinggi (hipertensi).", tags: ["hipertensi", "kesehatan"] },
+            { id: 11, name: "Daun Kelor", latin: "Moringa oleifera", img: "Asset/Daun_Kelor.png", benefits: "Kaya nutrisi, meningkatkan daya tahan tubuh dan baik untuk ASI.", tags: ["imun", "nutrisi"] },
+            { id: 12, name: "Belimbing Wuluh", latin: "Averrhoa bilimbi", img: "Asset/Belimbing_Wuluh.png", benefits: "Meredakan batuk rejan, gusi berdarah, dan sakit gigi.", tags: ["batuk", "mulut"] },
+            { id: 13, name: "Meniran", latin: "Phyllanthus niruri", img: "Asset/Meniran.png", benefits: "Meningkatkan sistem imun tubuh dan melindungi fungsi hati.", tags: ["imun", "hati"] },
+            { id: 14, name: "Cengkeh", latin: "Syzygium aromaticum", img: "Asset/Cengkeh.png", benefits: "Meredakan sakit gigi dan sebagai antibakteri alami.", tags: ["mulut", "nyeri"] },
+            { id: 15, name: "Kayu Manis", latin: "Cinnamomum verum", img: "Asset/Kayu_Manis.png", benefits: "Mengontrol gula darah dan memiliki sifat antioksidan tinggi.", tags: ["kesehatan", "pencernaan"] },
+        ],
+        caseStudies: [ 
+            { id: 1, title: "Batuk Nenek", case: "Nenekmu batuk berdahak dan tenggorokannya terasa tidak nyaman. Tanaman apa yang bisa membantunya?", requiredLevel: 1, solutions: [1, 3, 7], rewards: { xp: 50, coins: 20 }, completed: false, preparation: "Geprek seruas Jahe atau Kencur, seduh dengan air panas dan tambahkan sedikit madu atau perasan Jeruk Nipis." },
+            { id: 2, title: "Luka Adik", case: "Adikmu terjatuh dari sepeda dan lututnya lecet. Tanaman apa yang bisa menjadi pertolongan pertama?", requiredLevel: 2, solutions: [4, 5], rewards: { xp: 75, coins: 30 }, completed: false, preparation: "Oleskan gel dari Lidah Buaya pada luka yang sudah dibersihkan, atau gunakan air rebusan Daun Sirih sebagai antiseptik." },
+            { id: 3, title: "Sakit Perut Ayah", case: "Ayah mengeluh sakit perut setelah makan makanan pedas. Apa yang bisa meredakannya?", requiredLevel: 3, solutions: [2], rewards: { xp: 100, coins: 40, gems: 1 }, completed: false, preparation: "Parut Kunyit, peras airnya, dan minum untuk meredakan peradangan pada lambung." },
+            { id: 4, title: "Diare Kakak", case: "Kakakmu sakit perut dan buang air terus-menerus. Tanaman apa yang bisa menghentikan diarenya?", requiredLevel: 4, solutions: [9], rewards: { xp: 120, coins: 50 }, completed: false, preparation: "Rebus 5 lembar daun jambu biji dengan 2 gelas air. Saring dan minum air rebusannya dua kali sehari." },
+            { id: 5, title: "Demam Tinggi", case: "Suhu badanmu panas dan kamu merasa tidak enak badan. Tanaman pahit apa yang ampuh menurunkan demam?", requiredLevel: 5, solutions: [8], rewards: { xp: 150, coins: 60, gems: 2 }, completed: false, preparation: "Rebus segenggam daun sambiloto kering dengan 2 gelas air hingga tersisa 1 gelas. Minum selagi hangat." },
+            { id: 6, title: "Sariawan Menyebalkan", case: "Kamu sedang sariawan di bibir dan gusi terasa bengkak. Sulit sekali untuk makan. Tanaman apa yang bisa menjadi obat kumur antiseptik alami?", requiredLevel: 2, solutions: [5, 12], rewards: { xp: 80, coins: 35 }, completed: false, preparation: "Rebus beberapa lembar Daun Sirih dengan air secukupnya. Gunakan air rebusan yang sudah hangat untuk berkumur 2-3 kali sehari." },
+            { id: 7, title: "Perut Kembung", case: "Setelah makan, perutmu terasa kembung dan penuh gas (masuk angin). Ramuan apa yang bisa menghangatkan dan melegakan perutmu?", requiredLevel: 3, solutions: [1, 6, 15], rewards: { xp: 110, coins: 45, gems: 1 }, completed: false, preparation: "Seduh irisan Jahe atau Temulawak dengan air panas. Minum selagi hangat untuk membantu mengeluarkan gas dari perut." },
+            { id: 8, title: "Membantu Kakek", case: "Kakekmu didiagnosis memiliki tekanan darah agak tinggi. Selain obat dokter, tanaman apa yang dikenal bisa membantu menstabilkan tekanan darah?", requiredLevel: 6, solutions: [10], rewards: { xp: 200, coins: 70, gems: 3 }, completed: false, preparation: "Jus buah Mengkudu matang yang telah dibersihkan, lalu saring airnya. Minum secara teratur sesuai anjuran untuk membantu menjaga tekanan darah." },
+            { id: 9, title: "Jaga Imunitas", case: "Musim pancaroba membuat banyak orang sakit. Untuk menjaga daya tahan tubuh agar tidak mudah tertular flu, tanaman apa yang bisa diandalkan?", requiredLevel: 4, solutions: [7, 11, 13], rewards: { xp: 130, coins: 55 }, completed: false, preparation: "Buat teh dari daun Meniran kering atau konsumsi sayur Daun Kelor secara rutin. Perasan Jeruk Nipis hangat juga sangat baik." },
+            { id: 10, title: "Sakit Gigi Berdenyut", case: "Kamu terbangun di malam hari karena sakit gigi yang berdenyut hebat. Pertolongan pertama apa dari kebun yang bisa meredakan nyerinya sementara?", requiredLevel: 5, solutions: [14, 5], rewards: { xp: 160, coins: 65, gems: 2 }, completed: false, preparation: "Tumbuk satu buah Cengkeh dan letakkan pada gigi yang berlubang, atau kumur dengan air rebusan Daun Sirih untuk membunuh kuman." },
+        ],
+    // snapshot of defaults (will be filled after DB is defined)
+    _caseDefaults: null,
+        quizQuestions: [
+            { q: "Tanaman yang terkenal untuk meredakan mual adalah...", options: ["Kunyit", "Jahe", "Lidah Buaya", "Daun Sirih"], answer: "Jahe" },
+            { q: "Manfaat utama dari Lidah Buaya adalah untuk...", options: ["Batuk", "Sakit Perut", "Luka Bakar", "Demam"], answer: "Luka Bakar" },
+            { q: "Curcuma longa adalah nama latin dari...", options: ["Temulawak", "Kencur", "Jahe", "Kunyit"], answer: "Kunyit" },
+            { q: "Untuk menambah nafsu makan, tanaman yang sering digunakan adalah...", options: ["Kencur", "Daun Sirih", "Jahe", "Lidah Buaya"], answer: "Kencur" },
+            { q: "Tanaman yang sangat ampuh untuk mengatasi diare adalah...", options: ["Mengkudu", "Sambiloto", "Daun Jambu Biji", "Jahe"], answer: "Daun Jambu Biji" },
+            { q: "Andrographis paniculata adalah nama latin untuk tanaman...", options: ["Sambiloto", "Kunyit", "Temulawak", "Daun Sirih"], answer: "Sambiloto" },
+            { q: "Phyllanthus niruri adalah nama latin dari...", options: ["Daun Kelor", "Meniran", "Cengkeh", "Sambiloto"], answer: "Meniran" },
+            { q: "Tanaman yang dijuluki 'pohon ajaib' karena kaya nutrisi adalah...", options: ["Lidah Buaya", "Mengkudu", "Daun Kelor", "Daun Sirih"], answer: "Daun Kelor" },
+            { q: "Bagian dari Cengkeh yang biasa digunakan untuk obat sakit gigi adalah...", options: ["Daun", "Akar", "Bunga Kering", "Batang"], answer: "Bunga Kering" },
+            { q: "Tanaman mana yang memiliki rasa sangat asam dan sering digunakan untuk obat batuk?", options: ["Jeruk Nipis", "Temulawak", "Belimbing Wuluh", "Mengkudu"], answer: "Belimbing Wuluh" },
+            { q: "Untuk mengontrol kadar gula darah, rempah yang baik untuk dikonsumsi adalah...", options: ["Kencur", "Kayu Manis", "Jahe", "Kunyit"], answer: "Kayu Manis" },
+            { q: "Piper betle adalah nama latin untuk...", options: ["Daun Jambu Biji", "Daun Sirih", "Daun Kelor", "Daun Salam"], answer: "Daun Sirih" },
+            { q: "Tanaman yang dapat membantu melindungi fungsi hati adalah...", options: ["Jahe dan Kunyit", "Sambiloto dan Sirih", "Meniran dan Temulawak", "Kencur dan Mengkudu"], answer: "Meniran dan Temulawak" },
+            { q: "Anti-inflamasi alami yang kuat terkandung dalam...", options: ["Jahe", "Lidah Buaya", "Kunyit", "Kencur"], answer: "Kunyit" },
+            { q: "Tanaman yang sering disebut apotek hidup adalah...", options: ["Bunga Mawar", "Rumput Liar", "TOGA", "Pohon Beringin"], answer: "TOGA" },
+            { q: "Untuk mimisan, daun yang bisa digulung dan disumbatkan ke hidung adalah...", options: ["Daun Jambu Biji", "Daun Sirih", "Daun Kelor", "Daun Pepaya"], answer: "Daun Sirih" },
+            { q: "Nama latin 'Moringa oleifera' merujuk pada tanaman...", options: ["Meniran", "Daun Kelor", "Mengkudu", "Belimbing Wuluh"], answer: "Daun Kelor" },
+            { q: "Rempah beraroma khas yang sering dipakai dalam masakan dan juga untuk kesehatan adalah...", options: ["Kayu Manis", "Lada", "Ketumbar", "Jintan"], answer: "Kayu Manis" },
+            { q: "Manfaat utama Sambiloto yang paling dikenal adalah...", options: ["Mengobati luka", "Menambah nafsu makan", "Menurunkan demam", "Menghilangkan mual"], answer: "Menurunkan demam" },
+            { q: "Zat antiseptik pada Daun Sirih berguna untuk...", options: ["Membunuh kuman", "Menambah energi", "Menurunkan berat badan", "Meningkatkan nafsu makan"], answer: "Membunuh kuman" }
+        ],
+        shopItems: [
+            { id: 'avatar1', type: 'avatar', name: 'Tabib Pro', price: 100, currency: 'coins', img: 'https://placehold.co/150x150/bae6fd/0c4a6e?text=Pro' },
+            { id: 'avatar2', type: 'avatar', name: 'Tabib Master', price: 250, currency: 'coins', img: 'https://placehold.co/150x150/fecaca/991b1b?text=Master' },
+            { id: 'avatar3', type: 'avatar', name: 'Tabib Legenda', price: 20, currency: 'gems', img: 'https://placehold.co/150x150/fcd34d/b45309?text=Legend' },
+        ],
+        leaderboard: [
+            { name: "Andi", level: 5, xp: 2100 }, { name: "Budi", level: 4, xp: 1500 },
+            { name: "Citra", level: 4, xp: 1200 }, { name: "Dewi", level: 3, xp: 800 },
+            { name: "Eka", level: 2, xp: 400 },
+        ],
+        achievements: {
+            'CASE_1': { name: 'Penyembuh Pemula', desc: 'Selesaikan 1 Studi Kasus.', unlocked: false },
+            'CASE_5': { name: 'Tabib Andal', desc: 'Selesaikan 5 Studi Kasus.', unlocked: false },
+            'LEVEL_5': { name: 'Senior', desc: 'Capai Level 5.', unlocked: false },
+            'QUIZ_MASTER': { name: 'Cerdas Cermat', desc: 'Dapatkan skor sempurna di kuis.', unlocked: false },
+            'PLANT_15': { name: 'Botanist', desc: 'Buka semua 15 tanaman di pustaka.', unlocked: false }
+        }
+    };
+
+    // Save defaults for caseStudies so we can reset later
+    (function snapshotCaseDefaults() {
+        DB._caseDefaults = DB.caseStudies.map(c => ({ id: c.id, requiredLevel: c.requiredLevel, completed: !!c.completed }));
+    })();
+
+    // --- DOM ELEMENTS ---
+    const mainContent = document.getElementById('main-content');
+    const modalContainer = document.getElementById('modal-container');
+    const navButtons = document.querySelectorAll('.nav-button');
+    const notificationContainer = document.getElementById('notification-container');
+    const splashScreen = document.getElementById('splash-screen');
+    const startButton = document.getElementById('start-button');
+    const gameContainer = document.getElementById('game-container');
+    // Background audio element (looped) - local asset
+    const bgAudio = document.createElement('audio');
+    bgAudio.src = 'LaguLB/Herbal Whispers.mp3';
+    bgAudio.loop = true;
+    bgAudio.preload = 'auto';
+    bgAudio.volume = 0.45; // sensible default
+    bgAudio.addEventListener('error', (e) => console.warn('Background audio error:', e));
+    // append to body but keep it hidden
+    bgAudio.style.display = 'none';
+    document.body.appendChild(bgAudio);
+
+    // --- GAME LOGIC & FUNCTIONS ---
+
+    function updateHeaderUI() {
+        document.getElementById('player-name-header').textContent = DB.player.name;
+        document.getElementById('player-level-header').textContent = DB.player.level;
+        document.getElementById('player-coins-header').textContent = DB.player.coins;
+        document.getElementById('player-gems-header').textContent = DB.player.gems;
+        document.getElementById('player-avatar-header').src = DB.player.avatar;
+        const currentLevelInfo = DB.levels[DB.player.level - 1] || DB.levels[DB.levels.length - 1];
+        const prevLevelXP = DB.player.level > 1 ? DB.levels[DB.player.level - 2].xpNeeded : 0;
+        const xpInCurrentLevel = DB.player.xp - prevLevelXP;
+        const xpForNextLevel = currentLevelInfo.xpNeeded - prevLevelXP;
+        const xpPercentage = Math.min((xpInCurrentLevel / xpForNextLevel) * 100, 100);
+        document.getElementById('player-xp-bar').style.width = `${xpPercentage}%`;
+        document.getElementById('player-xp-text').textContent = `${DB.player.xp} / ${currentLevelInfo.xpNeeded} XP`;
+    }
+
+    function addXP(amount) {
+        DB.player.xp += amount;
+        showNotification(`+${amount} XP!`, 'success');
+        while (true) {
+            const currentLevelInfo = DB.levels[DB.player.level - 1];
+            if (currentLevelInfo && DB.player.xp >= currentLevelInfo.xpNeeded) {
+                levelUp();
+            } else { break; }
+        }
+        updateHeaderUI();
+    }
+    
+    function levelUp() {
+        DB.player.level++;
+        const rewards = { coins: 50, gems: 5 };
+        DB.player.coins += rewards.coins;
+        DB.player.gems += rewards.gems;
+        showModal('Level Up!', `
+            <div class="text-center">
+                <p class="text-2xl font-bold text-green-600">Selamat! Kamu naik ke Level ${DB.player.level}!</p>
+                <img src="https://i.ibb.co/SJVw0qM/levelup.png" class="mx-auto my-4 w-40 h-40" alt="Level Up">
+                <p class="text-lg">Kamu mendapatkan hadiah:</p>
+                <p class="font-semibold text-yellow-600">+${rewards.coins} Koin</p>
+                <p class="font-semibold text-purple-600">+${rewards.gems} Gems</p>
+                <p class="mt-4">Studi kasus dan tantangan baru mungkin telah terbuka!</p>
+            </div>
+        `);
+        showNotification(`Level Up! Kamu sekarang Level ${DB.player.level}!`, 'special');
+        checkAchievement('LEVEL_5');
+    }
+
+    function addCoins(amount) { DB.player.coins += amount; showNotification(`+${amount} Koin!`, 'success'); updateHeaderUI(); }
+    function addGems(amount) { DB.player.gems += amount; showNotification(`+${amount} Gems!`, 'success'); updateHeaderUI(); }
+
+    // --- SCREEN RENDERING (REVISED) ---
+    function renderHomeScreen() {
+        const completedCases = DB.caseStudies.filter(m => m.completed).length;
+        const totalCases = DB.caseStudies.length;
+        const unlockedAchievements = Object.values(DB.achievements).filter(a => a.unlocked).length;
+        const totalAchievements = Object.keys(DB.achievements).length;
+        mainContent.innerHTML = `
+            <div class="p-6 md:p-8 rounded-2xl">
+                <div class="text-center mb-8">
+                    <h2 class="text-4xl font-brand text-green-800">Selamat Datang, ${DB.player.name}!</h2>
+                    <p class="mt-2 text-lg text-gray-700">Jelajahi dunia TOGA dan jadilah tabib terhebat!</p>
+                </div>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-amber-100/70 border-2 border-amber-300 p-6 rounded-xl shadow-lg text-center flex flex-col items-center justify-center card">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        <h3 class="font-bold text-xl text-amber-800 mt-2">Studi Kasus Selesai</h3>
+                        <p class="text-4xl font-bold mt-1">${completedCases} / ${totalCases}</p>
+                    </div>
+                    <div class="bg-sky-100/70 border-2 border-sky-300 p-6 rounded-xl shadow-lg text-center flex flex-col items-center justify-center card">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" /></svg>
+                        <h3 class="font-bold text-xl text-sky-800 mt-2">Level Saat Ini</h3>
+                        <p class="text-4xl font-bold mt-1">${DB.player.level}</p>
+                    </div>
+                    <div class="bg-purple-100/70 border-2 border-purple-300 p-6 rounded-xl shadow-lg text-center flex flex-col items-center justify-center card">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        <h3 class="font-bold text-xl text-purple-800 mt-2">Prestasi Diraih</h3>
+                        <p class="text-4xl font-bold mt-1">${unlockedAchievements} / ${totalAchievements}</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button id="daily-reward-btn" class="mt-10 bg-gradient-to-r from-amber-400 to-yellow-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:scale-105 transition-transform text-lg">
+                        Ambil Hadiah Harian!
+                    </button>
+                </div>
+            </div>
+        `;
+        document.getElementById('daily-reward-btn').addEventListener('click', claimDailyReward);
+    }
+    
+    function claimDailyReward(e) {
+        const button = e.currentTarget;
+        const reward = { coins: 25, gems: 1 };
+        addCoins(reward.coins);
+        addGems(reward.gems);
+        showNotification('Hadiah harian diterima!', 'special');
+        button.disabled = true;
+        button.textContent = 'Sudah Diambil Hari Ini';
+        button.classList.remove('from-amber-400', 'to-yellow-500');
+        button.classList.add('bg-gray-400', 'cursor-not-allowed');
+    }
+    
+    function renderCaseStudiesScreen() {
+        // Story-driven case list with clear CTA to open the narrative
+        const caseCards = DB.caseStudies.map(study => {
+            const isLocked = DB.player.level < study.requiredLevel;
+            const isCompleted = study.completed;
+            const statusBadge = isCompleted ? `<div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow">SELESAI</div>` : '';
+            const lockOverlay = isLocked ? `<div class="locked-overlay"><svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" /></svg><span class="mt-2">Buka di Level ${study.requiredLevel}</span></div>` : '';
+            return `
+                <article class="card p-6 rounded-2xl relative ${isLocked ? 'opacity-60' : ''}">
+                    ${statusBadge}
+                    <h3 class="text-2xl font-bold text-stone-800">${study.title}</h3>
+                    <p class="mt-2 text-gray-600 line-clamp-3">${study.case}</p>
+                    <div class="mt-4 flex justify-center gap-3">
+                        <button ${isLocked ? 'disabled' : `data-case-id="${study.id}"`} class="open-case-btn ${isLocked ? 'opacity-50 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 text-white'} font-semibold py-2 px-4 rounded-full">Baca Cerita</button>
+                        <button class="btn-details bg-amber-100 text-amber-800 font-semibold py-2 px-4 rounded-full" data-case-summary="${encodeURIComponent(study.preparation)}">Lihat Persiapan</button>
+                    </div>
+                    ${lockOverlay}
+                </article>
+            `;
+        }).join('');
+
+        mainContent.innerHTML = `
+            <div class="flex items-center justify-between mb-6">
+                <div class="title-banner w-full"><h2 class="text-4xl font-brand text-stone-800">Papan Studi Kasus</h2></div>
+                <div class="ml-4">
+                    <button id="reset-cases-btn" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-full shadow">Reset Semua Kasus</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${caseCards}</div>
+        `;
+
+        // wire reset button
+        const resetBtn = document.getElementById('reset-cases-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                showModal('Reset Semua Kasus', `
+                    <div class="text-center">
+                        <p>Apakah Anda yakin ingin mereset semua studi kasus ke keadaan awal? Semua progress kasus akan hilang.</p>
+                        <div class="mt-4 flex justify-center gap-3">
+                            <button id="confirm-reset-btn" class="bg-red-600 text-white py-2 px-4 rounded-full">Ya, Reset</button>
+                            <button onclick="closeModal(); renderCaseStudiesScreen();" class="bg-gray-200 text-gray-800 py-2 px-4 rounded-full">Batal</button>
+                        </div>
+                    </div>
+                `);
+                document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+                    // restore defaults
+                    DB._caseDefaults.forEach(def => {
+                        const c = DB.caseStudies.find(x => x.id === def.id);
+                        if (c) { c.requiredLevel = def.requiredLevel; c.completed = def.completed; }
+                    });
+                    closeModal();
+                    showNotification('Semua studi kasus telah direset.', 'success');
+                    renderCaseStudiesScreen();
+                });
+            });
+        }
+
+        // Wire up buttons
+        document.querySelectorAll('.open-case-btn').forEach(btn => btn.addEventListener('click', e => {
+            const caseId = parseInt(e.currentTarget.getAttribute('data-case-id'));
+            startCaseStudy(caseId);
+        }));
+        document.querySelectorAll('.btn-details').forEach(btn => btn.addEventListener('click', e => {
+            const summary = decodeURIComponent(e.currentTarget.getAttribute('data-case-summary'));
+            showModal('Saran Persiapan', `<div class="prose"><p>${summary}</p></div>`);
+        }));
+    }
+
+    function renderLibraryScreen() {
+        const plantCards = DB.plants.map(plant => {
+            // PNG asset path and style enforcement
+            return `
+                <article class="plant-card" role="article" aria-labelledby="plant-${plant.id}-name">
+                    <div class="plant-circle">
+                        <img src="${plant.img}"
+                            alt="${plant.name}"
+                            style="width:130px;height:130px;object-fit:cover;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,0.10);background:#e6fff2;display:block;margin:auto;" />
+                    </div>
+                    <h3 id="plant-${plant.id}-name" class="plant-name">${plant.name}</h3>
+                    <div class="plant-latin">${plant.latin}</div>
+                    <p class="plant-desc">${plant.benefits}</p>
+                </article>
+            `;
+        }).join('');
+
+        mainContent.innerHTML = `
+            <div class="text-center mb-6"><div class="title-banner"><h2 class="text-4xl font-brand text-stone-800">Pustaka Tanaman</h2></div></div>
+            <div class="plant-grid">${plantCards}</div>
+        `;
+    }
+    
+    function renderAboutScreen() {
+        mainContent.innerHTML = `
+            <div class="card p-6 md:p-10 text-stone-800">
+                <div class="text-center mb-8"><div class="title-banner"><h2 class="text-4xl font-brand text-stone-800">Tentang TOGA</h2></div></div>
+                <div class="prose max-w-none md:text-lg leading-relaxed text-justify">
+                    <p class="mb-4"><strong>Tanaman Obat Keluarga (TOGA)</strong>, atau apotek hidup, adalah tanaman berkhasiat yang ditanam di pekarangan rumah dan dikelola oleh keluarga. Ini adalah cara tradisional untuk menyediakan obat-obatan alami untuk pertolongan pertama pada penyakit ringan, sekaligus melestarikan warisan nenek moyang.</p>
+                    
+                    <div class="my-8 border-t-2 border-b-2 border-dashed border-stone-400 py-4 text-center">
+                        <h3 class="text-2xl font-brand text-green-700">Manfaat Luar Biasa TOGA</h3>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div><h4 class="text-xl font-bold text-green-800 mb-2">1. Aspek Kesehatan</h4><p>Sebagai sarana untuk menjaga kesehatan (preventif), mengatasi gangguan kesehatan ringan (kuratif), memperbaiki gizi, dan mengurangi penggunaan obat kimia.</p></div>
+                        <div><h4 class="text-xl font-bold text-green-800 mb-2">2. Aspek Lingkungan</h4><p>Menjadikan lingkungan lebih hijau dan asri, serta membantu melestarikan berbagai jenis tanaman obat dari kepunahan.</p></div>
+                        <div><h4 class="text-xl font-bold text-green-800 mb-2">3. Aspek Ekonomi</h4><p>Jika dikelola dengan baik, hasil panen TOGA dapat dijual untuk menambah penghasilan keluarga, baik dalam bentuk segar maupun olahan.</p></div>
+                        <div><h4 class="text-xl font-bold text-green-800 mb-2">4. Aspek Sosial Budaya</h4><p>Melestarikan warisan budaya pengobatan tradisional yang telah diwariskan dari generasi ke generasi.</p></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderQuizScreen() {
+         mainContent.innerHTML = `
+            <div class="text-center p-8">
+                <div class="title-banner mb-6"><h2 class="text-4xl font-brand text-stone-800">Kuis Cerdas Tabib!</h2></div>
+                <p class="mt-4 text-lg text-gray-700 max-w-2xl mx-auto">Uji pengetahuanmu tentang dunia Tanaman Obat Keluarga dan menangkan hadiah menarik untuk petualanganmu!</p>
+                <img src="https://i.ibb.co/3WqP4T6/quiz.png" class="my-6 w-52 h-52 mx-auto" alt="Quiz Time">
+                <button id="start-quiz-btn" class="bg-gradient-to-r from-sky-400 to-blue-500 text-white font-bold py-4 px-10 rounded-full shadow-lg hover:scale-105 transition-transform text-xl">
+                    Mulai Kuis!
+                </button>
+            </div>
+        `;
+        document.getElementById('start-quiz-btn').addEventListener('click', startQuiz);
+    }
+    
+    function renderShopScreen() {
+        let itemCards = DB.shopItems.map(item => {
+            const isOwned = DB.player.ownedAvatars.includes(item.id);
+            const currencyIcon = item.currency === 'coins' 
+                ? `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-1 text-yellow-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" /></svg>`
+                : `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-1 text-purple-500" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>`;
+            return `
+                <div class="card p-4 flex flex-col items-center text-center">
+                    <div class="w-32 h-32 bg-gray-200 rounded-full flex items-center justify-center overflow-hidden border-4 border-gray-300 shadow-inner">
+                        <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover">
+                    </div>
+                    <h3 class="text-xl font-bold mt-4">${item.name}</h3>
+                    <p class="font-semibold text-lg my-2 flex items-center">${currencyIcon} ${item.price}</p>
+                    ${isOwned 
+                        ? `<button class="w-full bg-gray-400 text-white font-bold py-2 px-4 rounded-full mt-2 cursor-not-allowed">Dimiliki</button>`
+                        : `<button data-item-id="${item.id}" class="buy-btn w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full mt-2 transition-colors">Beli</button>`
+                    }
+                </div>
+            `;
+        }).join('');
+        mainContent.innerHTML = `
+             <div class="text-center mb-6"><div class="title-banner"><h2 class="text-4xl font-brand text-stone-800">Toko Avatar</h2></div></div>
+             <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Gunakan Koin dan Gems yang kamu kumpulkan untuk mendapatkan avatar baru yang keren!</p>
+             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">${itemCards}</div>
+        `;
+        document.querySelectorAll('.buy-btn').forEach(btn => btn.addEventListener('click', e => buyItem(e.currentTarget.dataset.itemId)));
+    }
+
+    function renderLeaderboardScreen() {
+        const displayLeaderboard = [...DB.leaderboard, {name: `${DB.player.name} (Kamu)`, level: DB.player.level, xp: DB.player.xp }];
+        displayLeaderboard.sort((a, b) => b.level - a.level || b.xp - a.xp);
+        let rankRows = displayLeaderboard.map((player, index) => {
+            let rankClass = 'bg-white/50';
+            if (index === 0) rankClass = 'bg-yellow-200/80 font-bold';
+            if (index === 1) rankClass = 'bg-gray-200/80 font-bold';
+            if (index === 2) rankClass = 'bg-amber-300/80 font-bold';
+            if (player.name.includes('(Kamu)')) rankClass += ' ring-4 ring-blue-500';
+            
+            return `<tr class="text-center ${rankClass}"><td class="py-3 px-4">${index + 1}</td><td class="py-3 px-4 text-left">${player.name}</td><td class="py-3 px-4">${player.level}</td><td class="py-3 px-4">${player.xp}</td></tr>`;
+        }).join('');
+        mainContent.innerHTML = `
+            <div class="text-center mb-6"><div class="title-banner"><h2 class="text-4xl font-brand text-stone-800">Papan Peringkat</h2></div></div>
+            <div class="card p-4 overflow-x-auto">
+                <table class="w-full min-w-max">
+                    <thead class="bg-stone-200/80"><tr><th class="py-3 px-4 rounded-tl-lg">Peringkat</th><th class="py-3 px-4 text-left">Nama</th><th class="py-3 px-4">Level</th><th class="py-3 px-4 rounded-tr-lg">XP</th></tr></thead>
+                    <tbody>${rankRows}</tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // --- INTERACTIVITY & GAME MECHANICS ---
+
+    function startCaseStudy(caseId) {
+        const study = DB.caseStudies.find(m => m.id === caseId);
+        if (!study) return;
+
+        // Build a multi-step story modal
+        const step0 = `
+            <div class="prose text-left">
+                <div class="gembong-wrap"><div class="gembong" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2c2.5 0 4.8 1 6.4 2.7L12 12 5.6 4.7C7.2 3 9.5 2 12 2z" fill="#f59e0b"/><path d="M12 22c-2.5 0-4.8-1-6.4-2.7L12 12l6.4 7.3C16.8 21 14.5 22 12 22z" fill="#f97316"/><circle cx="12" cy="12" r="3" fill="#ffffff" opacity="0.95"/></svg>
+                </div></div>
+                <h3 class="font-bold">Cerita</h3>
+                <p>${study.case}</p>
+                <p class="text-sm text-gray-600 mt-2">(Baca baik-baik cerita, lalu pilih tanaman yang menurutmu paling tepat untuk membantu.)</p>
+            </div>
+        `;
+
+        // build plant options
+        const plantOptionsHTML = DB.plants.map(p => `
+            <label class="flex items-center gap-3 p-2 border border-transparent rounded-lg hover:bg-lime-50 cursor-pointer transition-colors">
+                <input type="checkbox" name="solution" value="${p.id}" class="h-5 w-5 rounded text-lime-600 focus:ring-lime-500">
+                <img src="${p.img}" alt="${p.name}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;"> 
+                <div class="ml-2"><div class="font-semibold">${p.name}</div><div class="text-sm text-gray-600">${p.latin}</div></div>
+            </label>
+        `).join('');
+
+        const step1 = `
+            <div>
+                <h3 class="font-bold">Pilih Tanaman</h3>
+                <p class="text-sm text-gray-600">Pilih satu atau beberapa tanaman yang akan kamu gunakan sebagai solusi.</p>
+                <form id="case-form">
+                    <div class="grid grid-cols-2 gap-3 max-h-64 overflow-y-auto p-2 mt-3">${plantOptionsHTML}</div>
+                    <div class="flex justify-between items-center mt-4">
+                        <button type="button" id="btn-back-to-story" class="bg-gray-200 text-gray-800 py-2 px-4 rounded-full">Kembali</button>
+                        <button type="submit" class="bg-green-600 text-white font-bold py-2 px-5 rounded-full">Selesaikan Kasus</button>
+                    </div>
+                </form>
+            </div>
+        `;
+
+        // Show step 0 first
+        showModal(study.title, step0);
+
+        // Add Next button to proceed to selection
+        const nextBtn = document.createElement('div');
+        nextBtn.className = 'flex justify-center mt-6';
+        nextBtn.innerHTML = `<button id="btn-read-next" class="bg-green-600 text-white py-2 px-6 rounded-full font-semibold">Pilih Solusi</button>`;
+        const modalContent = document.querySelector('.modal-content div:last-child');
+        if (modalContent) modalContent.appendChild(nextBtn);
+
+        document.getElementById('btn-read-next').addEventListener('click', () => {
+            // replace modal content with selection step
+            showModal(study.title, step1);
+            // back button
+            document.getElementById('btn-back-to-story').addEventListener('click', () => {
+                showModal(study.title, step0);
+                if (document.getElementById('btn-read-next')) document.getElementById('btn-read-next').addEventListener('click', () => {
+                    // reopen selection
+                    startCaseStudy(caseId);
+                });
+            });
+
+            document.getElementById('case-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const selected = Array.from(e.target.elements.solution).filter(cb => cb.checked).map(cb => parseInt(cb.value));
+                const correctSet = new Set(study.solutions);
+                const selectedSet = new Set(selected);
+                // scoring: each correct selected +0.5, each incorrect selected -0.5. Require net positive and at least half of corrects selected.
+                let score = 0;
+                selected.forEach(id => { if (correctSet.has(id)) score += 1; else score -= 0.5; });
+                const correctSelectedCount = selected.filter(id => correctSet.has(id)).length;
+                const isCorrect = score > 0 && correctSelectedCount >= Math.ceil(study.solutions.length / 2);
+
+                closeModal();
+                    if (isCorrect) {
+                    study.completed = true;
+                    addXP(study.rewards.xp);
+                    addCoins(study.rewards.coins);
+                    if (study.rewards.gems) addGems(study.rewards.gems);
+                    // Unlock next case if exists
+                    const currentIndex = DB.caseStudies.findIndex(c => c.id === study.id);
+                    if (currentIndex >= 0 && currentIndex < DB.caseStudies.length - 1) {
+                        const nextCase = DB.caseStudies[currentIndex + 1];
+                        // to 'unlock' simply ensure the player's level meets requiredLevel for next case
+                        // If player's level is lower than required, boost temporarily to allow opening, otherwise keep as-is
+                        if (DB.player.level < nextCase.requiredLevel) {
+                            // Do not change player's true level; instead reduce nextCase.requiredLevel so it becomes available
+                            // store original in meta if needed (simple approach: set requiredLevel to current player level)
+                            nextCase.requiredLevel = DB.player.level;
+                        }
+                        showNotification(`Kasus berikutnya terbuka: ${nextCase.title}`, 'special');
+                        try { showUnlockAnimation(nextCase.title); } catch (e) { console.warn('Unlock animation failed', e); }
+                    }
+                    // success modal with step-by-step resolution
+                    let solutionHTML = study.solutions.map(id => {
+                        const p = DB.plants.find(x => x.id === id);
+                        return `<div class="flex items-center gap-3"><img src='${p.img}' style='width:56px;height:56px;object-fit:cover;border-radius:8px;'><div><div class='font-semibold'>${p.name}</div><div class='text-sm text-gray-600'>${p.latin}</div></div></div>`;
+                    }).join('<hr class="my-3">');
+                    showModal('Kasus Terpecahkan!', `
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-green-700">Selamat! Kamu berhasil menyelesaikan kasus.</p>
+                            <div class="mx-auto my-4 w-full max-w-md">${solutionHTML}</div>
+                            <p class="font-semibold mt-3">Hadiah:</p><p>${study.rewards.xp} XP, ${study.rewards.coins} Koin ${study.rewards.gems ? `, ${study.rewards.gems} Gem` : ''}</p>
+                            <div class="text-left mt-4"><h4 class="font-bold">Langkah Pengolahan</h4><p class="bg-lime-100 p-3 rounded-lg mt-2">${study.preparation}</p></div>
+                        </div>
+                    `);
+                    renderCaseStudiesScreen();
+                    const completedCount = DB.caseStudies.filter(c => c.completed).length;
+                    if (completedCount >= 1) checkAchievement('CASE_1');
+                    if (completedCount >= 5) checkAchievement('CASE_5');
+                } else {
+                    // failure modal that explains correct options and suggests review
+                    const correctList = Array.from(correctSet).map(id => {
+                        const p = DB.plants.find(x => x.id === id);
+                        return `<li class='mb-2'><strong>${p.name}</strong> — <em>${p.latin}</em>: ${p.benefits}</li>`;
+                    }).join('');
+                    showModal('Jawaban Kurang Tepat', `
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-red-700">Ups — belum tepat.</p>
+                            <p class="mt-3">Coba pelajari ulang di Pustaka. Berikut tanaman yang tepat untuk kasus ini:</p>
+                            <ul class="text-left mt-4">${correctList}</ul>
+                            <div class="mt-4"><button class="bg-blue-500 text-white py-2 px-4 rounded-full" onclick="closeModal(); renderLibraryScreen();">Buka Pustaka</button></div>
+                        </div>
+                    `);
+                }
+            });
+        });
+    }
+
+    let currentQuestionIndex = 0, score = 0;
+    function startQuiz() {
+        DB.quizQuestions.sort(() => Math.random() - 0.5);
+        currentQuestionIndex = 0; score = 0;
+        showQuizQuestion();
+    }
+
+    function showQuizQuestion() {
+        if (currentQuestionIndex >= 10) { // Batasi kuis menjadi 10 pertanyaan
+            endQuiz(); return;
+        }
+        const question = DB.quizQuestions[currentQuestionIndex];
+        const optionsHTML = question.options.map(opt => `<button class="quiz-option block w-full text-left p-4 my-2 bg-white rounded-lg border-2 border-blue-200 hover:bg-blue-100 transition-colors">${opt}</button>`).join('');
+        showModal(`Pertanyaan ${currentQuestionIndex + 1}/10`, `<p class="text-xl font-semibold mb-4">${question.q}</p><div>${optionsHTML}</div>`, false);
+
+        document.querySelectorAll('.quiz-option').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const selectedAnswer = e.target.textContent;
+                if (selectedAnswer === question.answer) {
+                    score++; showNotification("Jawaban Benar!", "success");
+                } else { showNotification(`Salah! Jawaban: ${question.answer}`, "error"); }
+                currentQuestionIndex++;
+                setTimeout(showQuizQuestion, 500);
+            });
+        });
+    }
+    
+    function endQuiz() {
+        const totalQuestions = 10;
+        const rewards = { xp: score * 10, coins: score * 5 };
+        addXP(rewards.xp);
+        addCoins(rewards.coins);
+        if (score === totalQuestions) checkAchievement('QUIZ_MASTER');
+        showModal('Kuis Selesai!', `
+            <div class="text-center">
+                <p class="text-2xl font-bold">Skor Akhir: ${score} / ${totalQuestions}</p>
+                <p class="mt-4 text-lg">Kamu mendapatkan hadiah:</p>
+                <p class="font-semibold text-yellow-600">+${rewards.coins} Koin</p>
+                <p class="font-semibold text-green-600">+${rewards.xp} XP</p>
+                <button onclick="closeModal(); renderQuizScreen();" class="mt-6 bg-blue-500 text-white font-bold py-2 px-6 rounded-lg">Main Lagi</button>
+            </div>
+        `);
+    }
+    
+    function buyItem(itemId) {
+        const item = DB.shopItems.find(i => i.id === itemId);
+        if (!item) return;
+        if (item.currency === 'coins') {
+            if (DB.player.coins >= item.price) { DB.player.coins -= item.price; purchaseSuccess(item); } 
+            else { showNotification("Koin tidak cukup!", "error"); }
+        } else if (item.currency === 'gems') {
+            if (DB.player.gems >= item.price) { DB.player.gems -= item.price; purchaseSuccess(item); } 
+            else { showNotification("Gems tidak cukup!", "error"); }
+        }
+    }
+    
+    function purchaseSuccess(item) {
+        if (item.type === 'avatar') { DB.player.ownedAvatars.push(item.id); DB.player.avatar = item.img; }
+        showNotification(`${item.name} berhasil dibeli!`, 'success');
+        updateHeaderUI();
+        renderShopScreen();
+    }
+    
+    function checkAchievement(id) {
+        const achievement = DB.achievements[id];
+        if (achievement && !achievement.unlocked) {
+            achievement.unlocked = true;
+            DB.player.achievements.push(id);
+            showModal('Prestasi Terbuka!', `<div class="text-center"><p class="text-2xl font-bold text-purple-700">${achievement.name}</p><p class="text-lg mt-2">${achievement.desc}</p></div>`);
+        }
+    }
+
+    // --- UTILITY FUNCTIONS ---
+    function showModal(title, content, closable = true) {
+        if (document.querySelector('.modal-backdrop')) { closeModal(); }
+        modalContainer.innerHTML = `
+            <div class="modal-backdrop">
+                <div class="modal-content relative">
+                    ${closable ? '<button id="close-modal-btn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>' : ''}
+                    <h2 class="text-3xl font-brand text-center mb-4">${title}</h2>
+                    <div>${content}</div>
+                </div>
+            </div>`;
+        modalContainer.classList.remove('hidden');
+        if (closable) document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+        const modalBackdrop = document.querySelector('.modal-backdrop');
+        if (modalBackdrop) { modalBackdrop.parentElement.classList.add('hidden'); modalBackdrop.parentElement.innerHTML = ''; }
+    }
+
+    function showNotification(message, type = 'info') {
+        const colors = { info: 'bg-blue-500', success: 'bg-green-500', error: 'bg-red-500', special: 'bg-gradient-to-r from-purple-500 to-pink-500' };
+        const notification = document.createElement('div');
+        notification.className = `p-4 rounded-lg text-white font-semibold shadow-xl mb-2 transition-all duration-500 transform translate-x-full ${colors[type]}`;
+        notification.textContent = message;
+        notificationContainer.appendChild(notification);
+        setTimeout(() => { notification.classList.remove('translate-x-full'); }, 10);
+        setTimeout(() => {
+            notification.classList.add('opacity-0', 'translate-x-full');
+            notification.addEventListener('transitionend', () => notification.remove());
+        }, 3000);
+    }
+
+    /* Unlock animation: gembok terbuka */
+    function showUnlockAnimation(title = '') {
+        // create overlay element
+        const overlay = document.createElement('div');
+        overlay.style.position = 'fixed'; overlay.style.left = '0'; overlay.style.top = '0'; overlay.style.right = '0'; overlay.style.bottom = '0';
+        overlay.style.display = 'flex'; overlay.style.alignItems = 'center'; overlay.style.justifyContent = 'center';
+        overlay.style.background = 'rgba(0,0,0,0.35)'; overlay.style.zIndex = '2000';
+
+        const box = document.createElement('div');
+        box.style.width = '320px'; box.style.maxWidth = '90%'; box.style.borderRadius = '14px'; box.style.padding = '18px';
+        box.style.background = 'linear-gradient(180deg,#fff,#f8fafc)'; box.style.textAlign = 'center'; box.style.boxShadow = '0 20px 60px rgba(2,6,23,0.4)';
+
+        box.innerHTML = `
+            <div style="display:flex;justify-content:center;">
+                <div class="unlock-lock" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="8" y="26" width="48" height="30" rx="6" fill="#fde68a" stroke="#f59e0b" stroke-width="2"></rect>
+                        <path class="unlock-shackle" d="M44 26v-6a8 8 0 00-8-8 8 8 0 00-8 8v6" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,0)"></path>
+                        <circle cx="32" cy="40" r="4" fill="#ffffff" stroke="#f97316" stroke-width="2"></circle>
+                    </svg>
+                </div>
+            </div>
+            <h3 style="margin-top:12px;font-weight:700;color:#064e3b;">Kasus Baru Terbuka</h3>
+            <p style="color:#374151;margin-top:6px;">${title}</p>
+        `;
+
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+
+        // animation: shackle rotate & fade
+        const shackle = box.querySelector('.unlock-shackle');
+        if (shackle) {
+            shackle.animate([
+                { transform: 'rotate(0deg)', offset: 0 },
+                { transform: 'rotate(-30deg) translateY(-6px)', offset: 0.6 },
+                { transform: 'rotate(-12deg) translateY(-3px)', offset: 0.85 },
+                { transform: 'rotate(0deg) translateY(0)', offset: 1 }
+            ], { duration: 1200, easing: 'cubic-bezier(.2,1,.22,1)' });
+        }
+
+        // pulse and glow
+        box.animate([
+            { transform: 'scale(.96)', opacity: 0 },
+            { transform: 'scale(1.02)', opacity: 1, offset: 0.6 },
+            { transform: 'scale(1)', opacity: 1 }
+        ], { duration: 900, easing: 'cubic-bezier(.2,1,.22,1)' });
+
+        // Remove after a short delay
+        setTimeout(() => {
+            overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).onfinish = () => overlay.remove();
+        }, 1800);
+    }
+
+    // --- NAVIGATION ---
+    function navigate(screenName) {
+        navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.screen === screenName));
+        const screenRenderers = {
+            home: renderHomeScreen, cases: renderCaseStudiesScreen, library: renderLibraryScreen,
+            about: renderAboutScreen, quiz: renderQuizScreen, shop: renderShopScreen,
+            leaderboard: renderLeaderboardScreen,
+        };
+        (screenRenderers[screenName] || renderHomeScreen)();
+    }
+
+    // --- INITIALIZATION ---
+    function initGame() {
+        window.closeModal = closeModal; 
+        navButtons.forEach(btn => btn.addEventListener('click', () => navigate(btn.dataset.screen)));
+        startButton.addEventListener('click', async () => {
+            // Try to play background audio; some browsers require a user gesture.
+            try {
+                await bgAudio.play();
+            } catch (err) {
+                // If playback is blocked, try again later or show a notice (silent fail for now)
+                console.warn('Playback prevented or failed:', err);
+            }
+            splashScreen.style.opacity = '0';
+            splashScreen.style.pointerEvents = 'none';
+            setTimeout(() => {
+                splashScreen.classList.add('hidden');
+                gameContainer.classList.remove('hidden');
+                document.body.style.overflow = 'auto';
+                setTimeout(() => {
+                    gameContainer.style.opacity = '1';
+                    gameContainer.style.transform = 'scale(1)';
+                }, 50);
+            }, 1500);
+        });
+        updateHeaderUI();
+        navigate('home');
+    }
+    initGame();
+</script>
+
+</body>
+</html>
+
